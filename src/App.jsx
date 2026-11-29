@@ -42,6 +42,7 @@ const ReportsPage = React.lazy(() => import('./pages/reports/ReportsPage'))
 const SeasonsPage = React.lazy(() => import('./pages/settings/SeasonsPage'))
 const SettingsPage = React.lazy(() => import('./pages/settings/SettingsPage'))
 const AnalyticsPage = React.lazy(() => import('./pages/reports/AnalyticsPage'))
+const DealerRiskMatrixPage = React.lazy(() => import('./pages/reports/DealerRiskMatrixPage'))
 const WorkersPage = React.lazy(() => import('./pages/workers/WorkersPage'))
 const AttendancePage = React.lazy(() => import('./pages/workers/AttendancePage'))
 const WorkerLedgerPage = React.lazy(() => import('./pages/workers/WorkerLedgerPage'))
@@ -169,12 +170,14 @@ function AppWithCompany() {
                     <>
                       {/* Salesman user redirect from home to a default view */}
                       <Route path="/schemes/coupons" element={<CouponIssuancePage />} />
+                      <Route path="/dealer-risk-matrix" element={<DealerRiskMatrixPage />} />
                       <Route path="/" element={<ReportsPage defaultReport="coupon" />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </>
                   ) : (
                     <>
                       {/* Data Entry user redirect from home to a default page */}
+                      <Route path="/dealer-risk-matrix" element={<DealerRiskMatrixPage />} />
                       <Route path="/" element={<ReportsPage defaultReport="coupon" />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </>

@@ -22,7 +22,8 @@ import {
   LogOut,
   Briefcase,
   CalendarDays,
-  History
+  History,
+  AlertTriangle
 } from 'lucide-react'
 import { SeasonContext } from '../context/SeasonContext'
 import { supabase } from '../lib/supabase'
@@ -128,6 +129,12 @@ const NAVIGATION = [
     icon: Settings,
     path: '/settings',
     roles: ['admin']
+  },
+  {
+    label: 'Dealer Risk Matrix',
+    icon: AlertTriangle,
+    path: '/dealer-risk-matrix',
+    excludeRoles: ['admin']
   },
   {
     label: 'Activity Logs',
@@ -254,7 +261,10 @@ export default function Sidebar() {
   }
 
   const role = userRole || 'admin';
-  const allowedNav = NAVIGATION.filter(item => !item.roles || item.roles.includes(role))
+  const allowedNav = NAVIGATION.filter(item =>
+    (!item.roles || item.roles.includes(role)) &&
+    (!item.excludeRoles || !item.excludeRoles.includes(role))
+  )
 
   return (
     <>
