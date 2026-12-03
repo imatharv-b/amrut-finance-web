@@ -596,6 +596,72 @@ export const api = {
           
           return data
         }
+        case 'expenses:getById': {
+          const [id] = args
+          const { data, error } = await withCompany(supabase.from('expenses').select('*').eq('id', id)).single()
+          if (error) throw error
+          const { data: ledger } = await supabase
+            .from('worker_ledger')
+            .select('worker_id')
+            .eq('related_expense_id', id)
+            .maybeSingle()
+          return { ...data, worker_id: ledger?.worker_id || '' }
+        }
+        case 'expenses:update': {
+          const [id, expData] = args
+          const workerId = expData.worker_id
+          const expenseTypeId = expData.expense_type_id
+          const updatePayload = {
+            date: expData.date,
+            expense_type_id: expenseTypeId,
+            amount: Number(expData.amount),
+            payment_mode: expData.payment_mode,
+            paid_to: expData.paid_to || '',
+            description: expData.description || '',
+            party_id: expData.party_id || null
+          }
+
+          const { data, error } = await withCompany(
+            supabase.from('expenses').update(updatePayload).eq('id', id)
+          ).select().single()
+          if (error) throw error
+
+          // Sync linked worker_ledger entry if applicable
+          const { data: existingLedger } = await supabase
+            .from('worker_ledger')
+            .select('id')
+            .eq('related_expense_id', id)
+            .maybeSingle()
+
+          if (workerId) {
+            const { data: typeData } = await supabase.from('expense_types').select('name').eq('id', expenseTypeId).single()
+            const desc = typeData ? typeData.name : 'Advance / Salary Paid'
+            const ledgerDescription = `${desc} - ${data.description || ''}`.trim()
+
+            if (existingLedger) {
+              await supabase.from('worker_ledger').update({
+                worker_id: workerId,
+                date: data.date,
+                amount: data.amount,
+                description: ledgerDescription
+              }).eq('id', existingLedger.id)
+            } else {
+              await supabase.from('worker_ledger').insert(injectCompany({
+                worker_id: workerId,
+                date: data.date,
+                type: 'Debit',
+                amount: data.amount,
+                description: ledgerDescription,
+                related_expense_id: data.id
+              }))
+            }
+          } else if (existingLedger) {
+            await supabase.from('worker_ledger').delete().eq('id', existingLedger.id)
+          }
+
+          await logActivity('UPDATE', 'EXPENSE', data.paid_to || `Expense #${id}`, { amount: data.amount, date: data.date })
+          return data
+        }
         case 'expenses:delete': {
           const [id] = args
           
@@ -2010,7 +2076,8 @@ export const api = {
         case 'attendance:getByMonth': {
           const [year, month] = args; // month is 1-12
           const startDate = `${year}-${String(month).padStart(2, '0')}-01`;
-          const endDate = new Date(year, month, 0).toISOString().split('T')[0]; // Last day of month
+          const lastDay = new Date(year, month, 0); // Last day of month (local time)
+          const endDate = `${lastDay.getFullYear()}-${String(lastDay.getMonth() + 1).padStart(2, '0')}-${String(lastDay.getDate()).padStart(2, '0')}`;
           
           const { data, error } = await withCompany(
              supabase.from('worker_attendance').select('*, workers(name, salary_type, salary_amount)')
