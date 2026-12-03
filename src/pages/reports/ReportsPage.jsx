@@ -74,10 +74,15 @@ export default function ReportsPage({ defaultReport = 'outstanding' }) {
     setLoading(true);
     try {
       if (reportType === 'outstanding') {
-        const sales = await window.db.invoke('sales:getAll', { season_id: selectedSeason });
+        const [sales, allParties] = await Promise.all([
+          window.db.invoke('sales:getAll', { season_id: selectedSeason }),
+          parties.length ? Promise.resolve(parties) : window.db.invoke('parties:getAll')
+        ]);
+        const otherPartyIds = new Set((allParties || []).filter(p => p.party_type === 'Other').map(p => p.id));
         const partyData = {};
 
         sales.forEach(sale => {
+          if (otherPartyIds.has(sale.party_id)) return;
           if (!partyData[sale.party_id]) {
             partyData[sale.party_id] = {
               id: sale.party_id,

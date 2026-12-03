@@ -324,6 +324,9 @@ export default function PartiesPage() {
           {row.party_type === 'Vendor' && (
             <span className="px-2 py-0.5 bg-purple-100 text-purple-800 text-[10px] font-bold rounded-full border border-purple-200">Vendor</span>
           )}
+          {row.party_type === 'Other' && (
+            <span className="px-2 py-0.5 bg-slate-100 text-slate-700 text-[10px] font-bold rounded-full border border-slate-200">Other</span>
+          )}
         </div>
       )
     },
@@ -372,7 +375,7 @@ export default function PartiesPage() {
     { label: 'Delete', icon: Trash2, onClick: confirmDelete, variant: 'danger' }
   ] : [];
 
-  const totalOutstanding = parties.reduce((acc, p) => acc + (Number(p.balance || 0) > 0 ? Number(p.balance || 0) : 0), 0);
+  const totalOutstanding = parties.reduce((acc, p) => acc + (p.party_type !== 'Other' && Number(p.balance || 0) > 0 ? Number(p.balance || 0) : 0), 0);
 
   return (
     <div className="p-6 h-full flex flex-col">
@@ -449,6 +452,9 @@ export default function PartiesPage() {
                   )}
                   {row.party_type === 'Vendor' && (
                     <span className="px-2 py-0.5 bg-purple-100 text-purple-800 text-[10px] font-bold rounded-full border border-purple-200">Vendor</span>
+                  )}
+                  {row.party_type === 'Other' && (
+                    <span className="px-2 py-0.5 bg-slate-100 text-slate-700 text-[10px] font-bold rounded-full border border-slate-200">Other</span>
                   )}
                 </div>
                 
@@ -611,6 +617,7 @@ export default function PartiesPage() {
             >
               <option value="Dealer">Dealer</option>
               <option value="Vendor">Vendor/Supplier</option>
+              <option value="Other">Other</option>
             </select>
           </FormField>
           <FormField label="Mobile">

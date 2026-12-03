@@ -56,7 +56,7 @@ export default function SaleReturnPage() {
       ])
       
       setReturns(returnsData || [])
-      setParties(partiesData || [])
+      setParties((partiesData || []).filter(p => p.party_type !== 'Other'))
       setSales(salesData || [])
       setProducts(productsData || [])
     } catch (error) {

@@ -1126,7 +1126,7 @@ export const api = {
           const couponsData = allCoupons?.filter(c => c.schemes?.season_id === seasonId) || []
           
           // For outstanding, we need all parties, all sales (all time), all payments, all returns
-          const { data: partiesData } = await withCompany(supabase.from('parties').select('id, name, opening_balance'))
+          const { data: partiesData } = await withCompany(supabase.from('parties').select('id, name, opening_balance, party_type'))
           const { data: allSales } = await withCompany(supabase.from('sales').select('total_amount, party_id'))
           const { data: allPayments } = await withCompany(supabase.from('payments').select('amount, party_id, date, payment_type, parties(name)'))
           const { data: allReturns } = await withCompany(supabase.from('sale_returns').select('total_amount, party_id'))
@@ -1179,6 +1179,7 @@ export const api = {
           const outstandingList = []
           if (partiesData) {
             partiesData.forEach(p => {
+               if (p.party_type === 'Other') return
                let bal = Number(p.opening_balance || 0)
                // Add sales
                const pSales = allSales?.filter(s => s.party_id === p.id) || []
@@ -1757,7 +1758,7 @@ export const api = {
           if (err2) throw err2
 
           const { data: parties, error: err3 } = await withCompany(
-            supabase.from('parties').select('id, name, opening_balance')
+            supabase.from('parties').select('id, name, opening_balance, party_type')
           )
           if (err3) throw err3
 
@@ -1790,6 +1791,7 @@ export const api = {
           const now = new Date()
 
           parties?.forEach(p => {
+             if (p.party_type === 'Other') return
              const bal = partyBalances[p.id] || 0
              if (bal > 0) {
                 const pPayments = paymentsForParties?.filter(pay => pay.party_id === p.id) || []

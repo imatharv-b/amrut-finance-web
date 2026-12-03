@@ -114,8 +114,9 @@ export default function EditSalePage() {
       setItems(loadedItems.length ? loadedItems : [{ id: Date.now(), product_id: '', batch_id: '', batch_no: '', batches: [], mfg_date: '', qty: '', unit: '', rate: '', amount: 0 }]);
 
       
-      setPartiesRaw(partiesData);
-      setParties(partiesData.map(p => ({ value: p.id, label: p.name, sublabel: p.village })));
+      const eligibleParties = (partiesData || []).filter(p => p.party_type !== 'Other' || p.id === sale.party_id);
+      setPartiesRaw(eligibleParties);
+      setParties(eligibleParties.map(p => ({ value: p.id, label: p.name, sublabel: p.village })));
       setProducts(productsData);
       setCoupons(couponsData || []);
 

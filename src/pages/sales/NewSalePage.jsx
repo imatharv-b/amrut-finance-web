@@ -65,8 +65,9 @@ export default function NewSalePage() {
         window.db.invoke('coupons:getAll', activeSeason.id)
       ]);
       
-      setPartiesRaw(partiesData);
-      setParties(partiesData.map(p => ({ value: p.id, label: p.name, sublabel: p.village })));
+      const eligibleParties = (partiesData || []).filter(p => p.party_type !== 'Other');
+      setPartiesRaw(eligibleParties);
+      setParties(eligibleParties.map(p => ({ value: p.id, label: p.name, sublabel: p.village })));
       setProducts(productsData);
       setInvoiceNo(nextInvoice);
       setCoupons(couponsData || []);

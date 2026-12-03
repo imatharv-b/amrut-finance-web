@@ -70,8 +70,9 @@ export default function NewIssueSalePage() {
         window.db.invoke('issues:getStockSummary', activeSeason.id)
       ]);
       
-      setPartiesRaw(partiesData);
-      setParties(partiesData.map(p => ({ value: p.id, label: p.name, sublabel: p.village })));
+      const eligibleParties = (partiesData || []).filter(p => p.party_type !== 'Other');
+      setPartiesRaw(eligibleParties);
+      setParties(eligibleParties.map(p => ({ value: p.id, label: p.name, sublabel: p.village })));
       setProducts(productsData);
       setInvoiceNo(nextInvoice);
       setCoupons(couponsData || []);
