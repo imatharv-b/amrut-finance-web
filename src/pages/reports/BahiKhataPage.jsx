@@ -7,7 +7,10 @@ import {
   ArrowUpRight,
   Wallet,
   CheckCircle2,
-  BarChart3
+  BarChart3,
+  FileSpreadsheet,
+  Search,
+  X
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
@@ -25,6 +28,7 @@ import {
 } from 'recharts';
 import { formatDate } from '../../lib/dateUtils';
 import { useCompany } from '../../context/CompanyContext';
+import { exportBahiKhataExcel } from '../../lib/bahiKhataExcelExport';
 
 const formatCurrency = (num) =>
   '₹' + new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(num || 0));
@@ -78,7 +82,9 @@ export default function BahiKhataPage() {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [modeFilter, setModeFilter] = useState('all'); // 'all' | 'cash' | 'non_cash'
+  const [searchQuery, setSearchQuery] = useState('');
   const [showCharts, setShowCharts] = useState(true);
+  const [exporting, setExporting] = useState(false);
 
   const [payments, setPayments] = useState([]);
   const [expenses, setExpenses] = useState([]);
@@ -110,6 +116,7 @@ export default function BahiKhataPage() {
   };
 
   const incomingRows = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return (payments || [])
       .filter((p) => matchesModeFilter(p.mode, modeFilter))
       .sort((a, b) => new Date(a.date) - new Date(b.date))
@@ -128,10 +135,20 @@ export default function BahiKhataPage() {
           type: p.mode || 'Cash',
           description: descParts.join(' ')
         };
+      })
+      .filter((row) => {
+        if (!q) return true;
+        return (
+          row.description.toLowerCase().includes(q) ||
+          row.type.toLowerCase().includes(q) ||
+          formatDate(row.date).toLowerCase().includes(q) ||
+          String(row.amount).includes(q)
+        );
       });
-  }, [payments, modeFilter]);
+  }, [payments, modeFilter, searchQuery]);
 
   const outgoingRows = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return (expenses || [])
       .filter((e) => matchesModeFilter(e.payment_mode, modeFilter))
       .sort((a, b) => new Date(a.date) - new Date(b.date))
@@ -149,8 +166,18 @@ export default function BahiKhataPage() {
           category: e.type_name || 'General',
           description: descParts.join(' ')
         };
+      })
+      .filter((row) => {
+        if (!q) return true;
+        return (
+          row.description.toLowerCase().includes(q) ||
+          row.type.toLowerCase().includes(q) ||
+          row.category.toLowerCase().includes(q) ||
+          formatDate(row.date).toLowerCase().includes(q) ||
+          String(row.amount).includes(q)
+        );
       });
-  }, [expenses, modeFilter]);
+  }, [expenses, modeFilter, searchQuery]);
 
   const totalIncoming = useMemo(
     () => incomingRows.reduce((sum, r) => sum + r.amount, 0),
@@ -247,6 +274,27 @@ export default function BahiKhataPage() {
         ? 'UPI, Online and Cheque'
         : 'Cash / UPI, Online and Cheque';
 
+  const handleExportExcel = async () => {
+    setExporting(true);
+    try {
+      await exportBahiKhataExcel({
+        companyName: activeCompany?.name || 'AMRUT BIOCHEM',
+        fromDate,
+        toDate,
+        typeLabel,
+        searchQuery,
+        incomingRows,
+        outgoingRows
+      });
+      toast.success('Bahi Khata Excel exported!');
+    } catch (err) {
+      console.error('Excel export failed:', err);
+      toast.error('Failed to export Excel');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="p-4 sm:p-6 space-y-5 bg-slate-50 print:bg-white print:p-0">
       {/* Header Bar */}
@@ -291,6 +339,14 @@ export default function BahiKhataPage() {
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
+          </button>
+          <button
+            onClick={handleExportExcel}
+            disabled={loading || exporting}
+            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium transition shadow-sm disabled:opacity-50"
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            {exporting ? 'Exporting...' : 'Export Excel'}
           </button>
           <button
             onClick={() => window.print()}
@@ -454,8 +510,8 @@ export default function BahiKhataPage() {
 
       {/* Bahi Khata Sheet Container */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-300 overflow-hidden print:shadow-none print:border-slate-800">
-        {/* Top Filter Row matching UI/UX format */}
-        <div className="grid grid-cols-1 md:grid-cols-4 border-b border-slate-300 bg-slate-50 text-sm">
+        {/* Top Filter Row matching UI/UX format + Search */}
+        <div className="grid grid-cols-1 md:grid-cols-6 border-b border-slate-300 bg-slate-50 text-sm">
           <div className="flex items-center gap-2 px-3 py-2.5 border-b md:border-b-0 md:border-r border-slate-300">
             <span className="font-bold text-slate-700 whitespace-nowrap">From Date :</span>
             <input
@@ -476,7 +532,7 @@ export default function BahiKhataPage() {
             />
           </div>
 
-          <div className="md:col-span-2 flex items-center gap-2 px-3 py-2.5">
+          <div className="md:col-span-2 flex items-center gap-2 px-3 py-2.5 border-b md:border-b-0 md:border-r border-slate-300">
             <span className="font-bold text-slate-700 whitespace-nowrap">Type :</span>
             <select
               value={modeFilter}
@@ -488,6 +544,29 @@ export default function BahiKhataPage() {
               <option value="non_cash">UPI, Online and Cheque</option>
             </select>
             <span className="hidden print:inline font-medium text-slate-800">{typeLabel}</span>
+          </div>
+
+          <div className="md:col-span-2 flex items-center gap-2 px-3 py-2.5 print:hidden">
+            <div className="relative w-full">
+              <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search party, description, type, amount..."
+                className="w-full pl-8 pr-7 py-1 border border-slate-300 rounded bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  title="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
