@@ -112,7 +112,7 @@ export default function AllExpensesPage() {
     if (!editForm.amount || Number(editForm.amount) <= 0) newErrors.amount = 'Valid amount is required';
 
     const selectedType = expenseTypes.find(t => t.id === Number(editForm.expense_type_id));
-    const isPartyType = selectedType && (selectedType.name === 'Bad Debt' || selectedType.name === 'Advance to Party');
+    const isPartyType = selectedType && (selectedType.name === 'Bad Debt' || selectedType.name === 'Advance to Party' || selectedType.name === 'Amount Paid');
     const isWorkerType = selectedType && (selectedType.name === 'Worker Salary' || selectedType.name === 'Worker Advance');
 
     if (isPartyType && !editForm.party_id) {
@@ -301,7 +301,7 @@ export default function AllExpensesPage() {
 
               {(() => {
                 const selectedType = expenseTypes.find(t => t.id === Number(editForm.expense_type_id));
-                if (selectedType && (selectedType.name === 'Bad Debt' || selectedType.name === 'Advance to Party')) {
+                if (selectedType && (selectedType.name === 'Bad Debt' || selectedType.name === 'Advance to Party' || selectedType.name === 'Amount Paid')) {
                   return (
                     <FormField label="Select Party" required error={editErrors.party_id}>
                       <SearchableSelect

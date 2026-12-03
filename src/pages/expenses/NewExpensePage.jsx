@@ -53,7 +53,7 @@ export default function NewExpensePage() {
     if (!formData.amount || formData.amount <= 0) newErrors.amount = 'Valid amount is required';
     
     const selectedType = expenseTypes.find(t => t.id === Number(formData.expense_type_id));
-    if (selectedType && (selectedType.name === 'Bad Debt' || selectedType.name === 'Advance to Party')) {
+    if (selectedType && (selectedType.name === 'Bad Debt' || selectedType.name === 'Advance to Party' || selectedType.name === 'Amount Paid')) {
       if (!formData.party_id) {
         newErrors.party_id = 'Party selection is required for this expense type';
       }
@@ -148,7 +148,7 @@ export default function NewExpensePage() {
 
               {(() => {
                 const selectedType = expenseTypes.find(t => t.id === Number(formData.expense_type_id));
-                if (selectedType && (selectedType.name === 'Bad Debt' || selectedType.name === 'Advance to Party')) {
+                if (selectedType && (selectedType.name === 'Bad Debt' || selectedType.name === 'Advance to Party' || selectedType.name === 'Amount Paid')) {
                   return (
                     <FormField label="Select Party" required error={errors.party_id}>
                       <SearchableSelect

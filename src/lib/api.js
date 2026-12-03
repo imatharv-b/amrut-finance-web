@@ -101,7 +101,7 @@ async function getTruePartyBalances(supabase, partyIds = null, withCompanyFn) {
 
   expenses?.forEach(e => {
     if(!e.party_id) return;
-    if (e.expense_types?.name === 'Advance to Party') map[e.party_id] = (map[e.party_id] || 0) + Number(e.amount || 0);
+    if (e.expense_types?.name === 'Advance to Party' || e.expense_types?.name === 'Amount Paid') map[e.party_id] = (map[e.party_id] || 0) + Number(e.amount || 0);
     if (e.expense_types?.name === 'Bad Debt') map[e.party_id] = (map[e.party_id] || 0) - Number(e.amount || 0);
   });
 
@@ -327,8 +327,8 @@ export const api = {
           });
 
           expensesRes.data?.forEach(e => {
-             if (e.expense_types?.name === 'Advance to Party' || e.expense_types?.name === 'Bad Debt') {
-               const isAdvance = e.expense_types?.name === 'Advance to Party';
+             if (e.expense_types?.name === 'Advance to Party' || e.expense_types?.name === 'Bad Debt' || e.expense_types?.name === 'Amount Paid') {
+               const isAdvance = e.expense_types?.name === 'Advance to Party' || e.expense_types?.name === 'Amount Paid';
                rawEntries.push({
                   id: e.id,
                   entry_date: e.date,
@@ -337,7 +337,7 @@ export const api = {
                   debit: isAdvance ? Number(e.amount) : 0,
                   credit: isAdvance ? 0 : Number(e.amount),
                   entry_type: 'expense',
-                  particulars: isAdvance ? 'To Advance' : 'By Bad Debt',
+                  particulars: e.expense_types?.name === 'Amount Paid' ? 'To Amount Paid' : isAdvance ? 'To Advance' : 'By Bad Debt',
                   narration: e.description || '',
                   items: []
                });
@@ -1195,7 +1195,7 @@ export const api = {
                // Add advances/subtract bad debts
                const pExp = expData?.filter(e => e.party_id === p.id) || []
                pExp.forEach(e => {
-                 if (e.expense_types?.name === 'Advance to Party') bal += Number(e.amount || 0)
+                 if (e.expense_types?.name === 'Advance to Party' || e.expense_types?.name === 'Amount Paid') bal += Number(e.amount || 0)
                  if (e.expense_types?.name === 'Bad Debt') bal -= Number(e.amount || 0)
                })
                
@@ -2238,7 +2238,7 @@ export const api = {
              const expenseIds = new Set(existingLedgers.filter(l => l.source_type === 'expense').map(l => l.source_id));
              const { data: expenses } = await supabase.from('expenses').select('*, expense_types(name)').eq('party_id', w.party_id);
              const expensesToInsert = (expenses || [])
-                .filter(e => !expenseIds.has(e.id) && (e.expense_types?.name === 'Advance to Party' || e.expense_types?.name === 'Bad Debt'))
+                .filter(e => !expenseIds.has(e.id) && (e.expense_types?.name === 'Advance to Party' || e.expense_types?.name === 'Bad Debt' || e.expense_types?.name === 'Amount Paid'))
                 .map(e => ({
                    company_id: w.company_id,
                    worker_id: w.id,
