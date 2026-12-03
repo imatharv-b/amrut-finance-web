@@ -7,13 +7,6 @@ import { useCompany } from '../../context/CompanyContext';
 const formatCurrency = (num) =>
   '₹' + new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(num || 0));
 
-const getLocalDateStr = (dateObj = new Date()) => {
-  const y = dateObj.getFullYear();
-  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-  const d = String(dateObj.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
-
 const matchesModeFilter = (rawMode, filterType) => {
   if (filterType === 'all') return true;
   const mode = (rawMode || 'Cash').trim().toLowerCase();
@@ -25,11 +18,8 @@ const matchesModeFilter = (rawMode, filterType) => {
 export default function BahiKhataPage() {
   const { activeCompany } = useCompany();
 
-  const [fromDate, setFromDate] = useState(() => {
-    const d = new Date();
-    return getLocalDateStr(new Date(d.getFullYear(), d.getMonth(), 1));
-  });
-  const [toDate, setToDate] = useState(() => getLocalDateStr(new Date()));
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [modeFilter, setModeFilter] = useState('all'); // 'all' | 'cash' | 'non_cash'
 
   const [payments, setPayments] = useState([]);
@@ -143,6 +133,17 @@ export default function BahiKhataPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          {(fromDate || toDate) && (
+            <button
+              onClick={() => {
+                setFromDate('');
+                setToDate('');
+              }}
+              className="px-3 py-2 bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 rounded-lg text-sm font-medium transition"
+            >
+              Show All Dates
+            </button>
+          )}
           <button
             onClick={loadData}
             disabled={loading}
