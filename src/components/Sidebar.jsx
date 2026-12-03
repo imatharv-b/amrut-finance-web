@@ -110,6 +110,12 @@ const NAVIGATION = [
     ]
   },
   {
+    label: 'Bahi Khata',
+    icon: BookOpen,
+    path: '/bahi-khata',
+    roles: ['admin', 'data_entry', 'finance_manager', 'accountant']
+  },
+  {
     label: 'Reports & Analytics',
     icon: BarChart3,
     roles: ['admin'],

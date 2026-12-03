@@ -43,6 +43,7 @@ const SeasonsPage = React.lazy(() => import('./pages/settings/SeasonsPage'))
 const SettingsPage = React.lazy(() => import('./pages/settings/SettingsPage'))
 const AnalyticsPage = React.lazy(() => import('./pages/reports/AnalyticsPage'))
 const DealerRiskMatrixPage = React.lazy(() => import('./pages/reports/DealerRiskMatrixPage'))
+const BahiKhataPage = React.lazy(() => import('./pages/reports/BahiKhataPage'))
 const WorkersPage = React.lazy(() => import('./pages/workers/WorkersPage'))
 const AttendancePage = React.lazy(() => import('./pages/workers/AttendancePage'))
 const WorkerLedgerPage = React.lazy(() => import('./pages/workers/WorkerLedgerPage'))
@@ -147,6 +148,7 @@ function AppWithCompany() {
                   <Route path="/expenses/types" element={<ExpenseTypesPage />} />
                   <Route path="/payments/record" element={<RecordPaymentPage />} />
                   <Route path="/payments/ledger" element={<PartyLedgerPage />} />
+                  <Route path="/bahi-khata" element={<BahiKhataPage />} />
                   <Route path="/workers/all" element={<WorkersPage />} />
                   <Route path="/workers/attendance" element={<AttendancePage />} />
                   <Route path="/workers/ledger" element={<WorkerLedgerPage />} />
