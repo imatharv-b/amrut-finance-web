@@ -15,7 +15,7 @@ export default function AllExpensesPage() {
   const location = useLocation();
   const { activeSeason } = useContext(SeasonContext);
   const { userRole } = useCompany();
-  const isAdmin = (userRole || 'admin') === 'admin';
+  const canEditExpense = ['admin', 'data_entry'].includes(userRole || 'admin');
 
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,7 +24,7 @@ export default function AllExpensesPage() {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
 
-  // Admin Edit Modal state
+  // Edit Modal state (Admin & Data Entry)
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
   const [expenseTypes, setExpenseTypes] = useState([]);
@@ -71,7 +71,7 @@ export default function AllExpensesPage() {
   };
 
   const openEditModal = async (expense) => {
-    if (!isAdmin) return;
+    if (!canEditExpense) return;
     try {
       const [details, typesData, partiesData, workersData] = await Promise.all([
         window.db.invoke('expenses:getById', expense.id),
@@ -104,7 +104,7 @@ export default function AllExpensesPage() {
 
   const handleUpdateExpense = async (e) => {
     e.preventDefault();
-    if (!isAdmin) return;
+    if (!canEditExpense) return;
 
     const newErrors = {};
     if (!editForm.date) newErrors.date = 'Date is required';
@@ -192,7 +192,7 @@ export default function AllExpensesPage() {
   ];
 
   const actions = [
-    ...(isAdmin ? [{ label: 'Edit', icon: Pencil, onClick: openEditModal }] : []),
+    ...(canEditExpense ? [{ label: 'Edit', icon: Pencil, onClick: openEditModal }] : []),
     { label: 'Delete', icon: Trash2, onClick: confirmDelete, variant: 'danger' }
   ];
 
@@ -268,7 +268,7 @@ export default function AllExpensesPage() {
         variant="danger"
       />
 
-      {isAdmin && (
+      {canEditExpense && (
         <Modal
           isOpen={isEditOpen}
           onClose={() => !savingEdit && setIsEditOpen(false)}
